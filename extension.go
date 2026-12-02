@@ -112,10 +112,28 @@ func Get[T any](e Extension) (T, error) {
 		target.Set(reflect.New(target.Type().Elem()))
 		target = target.Elem()
 	}
-	if target.Kind() != reflect.Struct {
-		return out, fmt.Errorf("openrtb.Get: %s is not a struct", target.Type())
+	if err := fill(e, target); err != nil {
+		return out, fmt.Errorf("openrtb.Get: %w", err)
 	}
+	return out, nil
+}
 
+// Decode fills the struct v points to from e, by the rules of Get, leaving fields with no key as they are.
+func Decode(e Extension, v any) error {
+	rv := reflect.ValueOf(v)
+	if rv.Kind() != reflect.Pointer || rv.IsNil() {
+		return fmt.Errorf("openrtb.Decode: %T is not a non-nil pointer", v)
+	}
+	if err := fill(e, rv.Elem()); err != nil {
+		return fmt.Errorf("openrtb.Decode: %w", err)
+	}
+	return nil
+}
+
+func fill(e Extension, target reflect.Value) error {
+	if target.Kind() != reflect.Struct {
+		return fmt.Errorf("%s is not a struct", target.Type())
+	}
 	for _, f := range cachedFields(target.Type()) {
 		val, ok := e[f.name]
 		if !ok {
@@ -126,10 +144,10 @@ func Get[T any](e Extension) (T, error) {
 			err = assign(dst, val)
 		}
 		if err != nil {
-			return out, fmt.Errorf("openrtb.Get: %q: %w", f.name, err)
+			return fmt.Errorf("%q: %w", f.name, err)
 		}
 	}
-	return out, nil
+	return nil
 }
 
 // Value returns the value under key as a T, by the same rules Get applies to a field.

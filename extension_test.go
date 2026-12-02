@@ -295,6 +295,31 @@ func TestGet_SameTypeSharesTheValue(t *testing.T) {
 	}
 }
 
+func TestDecode(t *testing.T) {
+	tests := []struct {
+		name    string
+		v       any
+		want    any
+		wantErr bool
+	}{
+		{name: "fills the struct pointed to and keeps fields with no key", v: &builderUserExt{RP: &rpTarget{}}, want: &builderUserExt{Eids: []eid{{Source: "s", ID: "1"}}, RP: &rpTarget{}}},
+		{name: "a non-pointer is an error", v: builderUserExt{}, wantErr: true},
+		{name: "a pointer to a non-struct is an error", v: new(int), wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := Decode(Extension{"eids": json.RawMessage(`[{"source":"s","id":"1"}]`)}, tt.v)
+
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("error = %v, wantErr %v", err, tt.wantErr)
+			}
+			if !tt.wantErr && !reflect.DeepEqual(tt.want, tt.v) {
+				t.Errorf("got %#v, want %#v", tt.v, tt.want)
+			}
+		})
+	}
+}
+
 func TestValue(t *testing.T) {
 	tests := []struct {
 		name    string
