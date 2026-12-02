@@ -180,6 +180,30 @@ func TestPut(t *testing.T) {
 	}
 }
 
+func TestExtOf(t *testing.T) {
+	tests := []struct {
+		name    string
+		v       any
+		want    Extension
+		wantErr bool
+	}{
+		{name: "a struct becomes its keys", v: consentExt{Consent: "c"}, want: Extension{"consent": "c"}},
+		{name: "a non-struct is an error", v: 1, wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := ExtOf(tt.v)
+
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("error = %v, wantErr %v", err, tt.wantErr)
+			}
+			if !tt.wantErr && !reflect.DeepEqual(tt.want, got) {
+				t.Errorf("got %#v, want %#v", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestPutRaw(t *testing.T) {
 	tests := []struct {
 		name    string

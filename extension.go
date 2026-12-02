@@ -84,6 +84,15 @@ func Put(e *Extension, v any) error {
 	return nil
 }
 
+// ExtOf is a new Extension holding v's fields, by the rules of Put.
+func ExtOf(v any) (Extension, error) {
+	var e Extension
+	if err := Put(&e, v); err != nil {
+		return nil, err
+	}
+	return e, nil
+}
+
 // PutRaw writes the top-level keys of a raw JSON object into e, each kept as raw JSON.
 func PutRaw(e *Extension, raw json.RawMessage) error {
 	var kv map[string]json.RawMessage
