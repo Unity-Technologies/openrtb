@@ -39,6 +39,24 @@ func (e *Extension) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// ParseExt decodes a raw JSON object into an Extension, keeping each value as raw JSON.
+func ParseExt(raw []byte) (Extension, error) {
+	var e Extension
+	if err := json.Unmarshal(raw, &e); err != nil {
+		return nil, err
+	}
+	return e, nil
+}
+
+// MustParseExt is ParseExt for literals known to be valid, such as test fixtures; it panics on invalid JSON.
+func MustParseExt(raw string) Extension {
+	e, err := ParseExt([]byte(raw))
+	if err != nil {
+		panic(err)
+	}
+	return e
+}
+
 // Set stores v under key.
 func (e *Extension) Set(key string, v any) {
 	if *e == nil {

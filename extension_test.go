@@ -180,6 +180,30 @@ func TestPut(t *testing.T) {
 	}
 }
 
+func TestParseExt(t *testing.T) {
+	tests := []struct {
+		name    string
+		raw     string
+		want    Extension
+		wantErr bool
+	}{
+		{name: "an object becomes its raw keys", raw: `{"a":1}`, want: Extension{"a": json.RawMessage(`1`)}},
+		{name: "invalid JSON is an error", raw: `{`, wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := ParseExt([]byte(tt.raw))
+
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("error = %v, wantErr %v", err, tt.wantErr)
+			}
+			if !tt.wantErr && !reflect.DeepEqual(tt.want, got) {
+				t.Errorf("got %#v, want %#v", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestExtOf(t *testing.T) {
 	tests := []struct {
 		name    string
