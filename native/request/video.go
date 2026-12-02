@@ -1,6 +1,6 @@
 package request
 
-import "github.com/Unity-Technologies/openrtb/v3"
+import "github.com/Unity-Technologies/openrtb/v4"
 
 // Video is the native video object.
 // TODO unclear if its the same as imp.video https://github.com/openrtb/OpenRTB/issues/26

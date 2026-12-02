@@ -13,7 +13,7 @@ Requires Go 1.8+ for proper `json.RawMessage` marshaling.
 To install, use `go get`:
 
 ```shell
-go get github.com/Unity-Technologies/openrtb/v3
+go get github.com/Unity-Technologies/openrtb/v4
 ```
 
 ## Usage
@@ -26,7 +26,7 @@ import (
   "log"
   "os"
 
-  "github.com/Unity-Technologies/openrtb/v3"
+  "github.com/Unity-Technologies/openrtb/v4"
 )
 
 func main() {

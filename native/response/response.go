@@ -1,6 +1,6 @@
 package response
 
-import "github.com/Unity-Technologies/openrtb/v3"
+import "github.com/Unity-Technologies/openrtb/v4"
 
 // Response is the native object is the top level JSON object which identifies a native response.
 type Response struct {

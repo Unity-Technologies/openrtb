@@ -1,6 +1,6 @@
 package request
 
-import "github.com/Unity-Technologies/openrtb/v3"
+import "github.com/Unity-Technologies/openrtb/v4"
 
 // Asset is the main container object for each asset requested or supported by Exchange
 // on behalf of the rendering client.  Only one of the {title,img,video,data}

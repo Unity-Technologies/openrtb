@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	. "github.com/Unity-Technologies/openrtb/v3"
+	. "github.com/Unity-Technologies/openrtb/v4"
 )
 
 func TestSeatBid_Validate(t *testing.T) {

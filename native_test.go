@@ -1,10 +1,11 @@
 package openrtb_test
 
 import (
+	"encoding/json"
 	"reflect"
 	"testing"
 
-	. "github.com/Unity-Technologies/openrtb/v3"
+	. "github.com/Unity-Technologies/openrtb/v4"
 )
 
 func TestNative(t *testing.T) {
@@ -14,7 +15,7 @@ func TestNative(t *testing.T) {
 	}
 
 	exp := &Native{
-		Request: Extension(`"PAYLOAD"`),
+		Request: json.RawMessage(`"PAYLOAD"`),
 		Ver:     "2",
 	}
 	if got := subject; !reflect.DeepEqual(exp, got) {

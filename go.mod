@@ -1,3 +1,3 @@
-module github.com/Unity-Technologies/openrtb/v3
+module github.com/Unity-Technologies/openrtb/v4
 
-go 1.18
+go 1.22
