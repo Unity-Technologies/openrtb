@@ -8,6 +8,7 @@ import (
 	"reflect"
 	"strings"
 	"sync"
+	"unsafe"
 )
 
 // Extension is an OpenRTB ext object: its top-level keys mapped to values that are encoded only
@@ -85,6 +86,12 @@ func Put(e *Extension, v any) error {
 		return fmt.Errorf("openrtb.Put: %T is not a struct", v)
 	}
 
+	if !rv.CanAddr() {
+		addressable := reflect.New(rv.Type()).Elem()
+		addressable.Set(rv)
+		rv = addressable
+	}
+
 	if *e == nil {
 		*e = Extension{}
 	}
@@ -97,7 +104,7 @@ func Put(e *Extension, v any) error {
 			delete(*e, f.name)
 			continue
 		}
-		(*e)[f.name] = fv.Interface()
+		(*e)[f.name] = exported(fv).Interface()
 	}
 	return nil
 }
@@ -193,6 +200,7 @@ func Value[T any](e Extension, key string) (T, bool, error) {
 var rawMessageType = reflect.TypeOf(json.RawMessage(nil))
 
 func assign(dst reflect.Value, val any) error {
+	dst = exported(dst)
 	if val == nil {
 		dst.Set(reflect.Zero(dst.Type()))
 		return nil
@@ -370,6 +378,15 @@ func allocFieldByIndex(v reflect.Value, index []int) (reflect.Value, error) {
 		v = v.Field(x)
 	}
 	return v, nil
+}
+
+// exported lifts the read-only flag reflect puts on a field reached through an unexported embedded
+// struct, which encoding/json encodes under the struct's tag; v must be addressable.
+func exported(v reflect.Value) reflect.Value {
+	if v.CanInterface() || !v.CanAddr() {
+		return v
+	}
+	return reflect.NewAt(v.Type(), unsafe.Pointer(v.UnsafeAddr())).Elem()
 }
 
 func isEmptyValue(v reflect.Value) bool {

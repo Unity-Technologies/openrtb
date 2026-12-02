@@ -50,6 +50,15 @@ type withUnexportedEmbeddedPointer struct {
 	*consentExt
 }
 
+type rpFields struct {
+	ZoneID int `json:"zone_id,omitempty"`
+}
+
+// rubiconStyle tags an unexported embedded struct, which encoding/json encodes under that name.
+type rubiconStyle struct {
+	rpFields `json:"rp,omitempty"`
+}
+
 func TestExtension_UnmarshalJSON(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -152,6 +161,11 @@ func TestPut(t *testing.T) {
 			name: "a nil embedded pointer contributes nothing",
 			v:    withEmbedded{embedded: embedded{Shared: "s"}},
 			want: Extension{"shared": "s"},
+		},
+		{
+			name: "a tagged unexported embedded struct is written under its tag",
+			v:    rubiconStyle{rpFields{ZoneID: 7}},
+			want: Extension{"rp": rpFields{ZoneID: 7}},
 		},
 		{
 			name:  "a nil pointer writes nothing",
@@ -304,6 +318,12 @@ func TestGet(t *testing.T) {
 			ext:     Extension{"consent": json.RawMessage(`{}`)},
 			get:     func(e Extension) (any, error) { return Get[consentExt](e) },
 			wantErr: true,
+		},
+		{
+			name: "a tagged unexported embedded struct is read from its tag",
+			ext:  Extension{"rp": json.RawMessage(`{"zone_id":7}`)},
+			get:  func(e Extension) (any, error) { return Get[rubiconStyle](e) },
+			want: rubiconStyle{rpFields{ZoneID: 7}},
 		},
 		{
 			name:    "a nil embedded pointer to an unexported struct cannot be filled",
