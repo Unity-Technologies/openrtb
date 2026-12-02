@@ -1,6 +1,6 @@
 package response
 
-import "github.com/Unity-Technologies/openrtb/v3"
+import "github.com/Unity-Technologies/openrtb/v4"
 
 // Asset corresponds to the Asset Object in the request. The main container object for
 // each asset requested or supported by Exchange on behalf of the rendering

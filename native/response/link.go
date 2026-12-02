@@ -1,6 +1,6 @@
 package response
 
-import "github.com/Unity-Technologies/openrtb/v3"
+import "github.com/Unity-Technologies/openrtb/v4"
 
 // Link object contains response link.
 type Link struct {

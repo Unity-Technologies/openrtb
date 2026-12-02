@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	. "github.com/Unity-Technologies/openrtb/v3"
+	. "github.com/Unity-Technologies/openrtb/v4"
 )
 
 func TestDevice(t *testing.T) {
